@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11151a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>JokBeat</title>
+<style>
+:root{
+  --bg:#11151a; --permukaan:#1a2027; --garis:#2a323b;
+  --teks:#e9ecef; --redup:#8a95a1;
+  --biru:#a7c8e6; --biru-tua:#8fb6d8;
+  --merah:#e58a7b; --hijau:#7fcf9f;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--teks);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  -webkit-text-size-adjust:100%;touch-action:manipulation;
+}
+.halaman{
+  min-height:100svh;max-width:420px;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding:max(26px,env(safe-area-inset-top)) 24px max(30px,env(safe-area-inset-bottom));
+}
+
+/* ---------- Masuk ---------- */
+#layarMasuk{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:6vh}
+.merek{font-size:40px;font-weight:600;letter-spacing:-.035em;line-height:1}
+.sub{color:var(--redup);font-size:15px;margin:10px 0 44px}
+label{display:block;font-size:13px;color:var(--redup);margin:0 0 8px 2px}
+.isian{margin-bottom:18px}
+input{
+  width:100%;height:54px;background:var(--permukaan);border:1px solid var(--garis);
+  border-radius:14px;color:var(--teks);font:inherit;font-size:17px;padding:0 16px;outline:none;
+  transition:border-color .15s;
+}
+input:focus{border-color:var(--biru)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--biru);outline-offset:3px}
+.masuk{
+  width:100%;height:56px;margin-top:14px;border-radius:14px;
+  background:var(--biru);color:#0e1822;font-size:16px;font-weight:600;
+  transition:background .15s,transform .1s;
+}
+.masuk:active:not(:disabled){background:var(--biru-tua);transform:scale(.985)}
+.masuk:disabled{background:var(--permukaan);color:var(--redup);cursor:not-allowed}
+
+.pesan{font-size:14.5px;line-height:1.55;color:var(--redup);text-align:center;min-height:46px;padding:0 6px}
+#pMasuk{margin-top:20px}
+.pesan.sukses{color:var(--hijau)}
+.pesan.gagal{color:var(--merah)}
+.pesan.info{color:var(--teks)}
+
+/* ---------- Kendali ---------- */
+#layarUtama{flex:1;display:flex;flex-direction:column}
+.atas{display:flex;justify-content:space-between;align-items:center}
+.atas .merek{font-size:22px}
+.keluar{font-size:14px;color:var(--redup);padding:10px 0 10px 16px}
+.keluar:active{color:var(--teks)}
+
+.tengah{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:20px 0}
+.status{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--redup)}
+.titik{width:8px;height:8px;border-radius:50%;background:var(--merah);flex:none;transition:background .2s}
+.titik.aktif{background:var(--hijau)}
+
+.cincin{position:relative;width:min(76vw,290px);aspect-ratio:1}
+.cincin svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.jalur{fill:none;stroke:var(--garis);stroke-width:2}
+.sisa{fill:none;stroke:var(--biru);stroke-width:2;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.buka{
+  position:absolute;inset:16px;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#2a333d,#1a2027 70%);
+  border:1px solid var(--garis);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  transition:transform .12s,border-color .2s;user-select:none;-webkit-user-select:none;
+}
+.buka:active:not(:disabled){transform:scale(.97);border-color:var(--biru)}
+.buka:disabled{cursor:default}
+.buka b{font-size:32px;font-weight:500;letter-spacing:-.02em}
+.buka small{font-size:13.5px;color:var(--redup);min-height:18px}
+.buka.sibuk b{color:var(--redup)}
+
+.waktu{font-size:13px;color:var(--redup);font-variant-numeric:tabular-nums;margin-top:-14px}
+
+/* ---------- Kode buka ---------- */
+.kode{width:100%;max-width:300px;text-align:center}
+.kode label{font-size:15px;color:var(--teks);margin:0 0 14px;text-align:center}
+.kode input{
+  height:68px;font-size:30px;text-align:center;letter-spacing:.5em;padding-left:.5em;
+  font-variant-numeric:tabular-nums;
+}
+.kode .masuk{margin-top:16px}
+.batal{display:block;margin:14px auto 0;padding:10px 18px;font-size:14.5px;color:var(--redup)}
+.batal:active{color:var(--teks)}
+#pKode{min-height:24px;margin-top:14px;font-size:14px}
+
+@media (max-height:640px){.tengah{gap:20px}.cincin{width:min(64vw,240px)}}
+@media (prefers-reduced-motion:reduce){.sisa,.buka,.masuk{transition:none}}
+</style>
+</head>
+<body>
+<div class="halaman">
+
+  <!-- Masuk -->
+  <section id="layarMasuk">
+    <h1 class="merek">JokBeat</h1>
+    <p class="sub">Kunci jok motor lewat Bluetooth</p>
+
+    <div class="isian">
+      <label for="username">Username</label>
+      <input id="username" type="text" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="isian">
+      <label for="password">Password</label>
+      <input id="password" type="password" maxlength="32" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    </div>
+    <button class="masuk" id="bMasuk">Masuk</button>
+    <p class="pesan" id="pMasuk" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Kendali -->
+  <section id="layarUtama" hidden>
+    <div class="atas">
+      <span class="merek">JokBeat</span>
+      <button class="keluar" id="bKeluar">Keluar</button>
+    </div>
+
+    <div class="tengah">
+      <p class="status"><i class="titik" id="titik"></i><span id="tKoneksi">Belum terhubung</span></p>
+
+      <div class="cincin" id="kotakCincin">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="jalur" cx="50" cy="50" r="48.5"/>
+          <circle class="sisa" id="sisaCincin" cx="50" cy="50" r="48.5"/>
+        </svg>
+        <button class="buka" id="bBuka"><b id="bLabel">Buka</b><small id="bSub"></small></button>
+      </div>
+
+      <div class="kode" id="panelKode" hidden>
+        <label for="inKode">Masukkan kode untuk membuka</label>
+        <input id="inKode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="masuk" id="bKonfirmasi">Konfirmasi</button>
+        <button class="batal" id="bBatal">Batal</button>
+        <p class="pesan" id="pKode" role="status" aria-live="polite"></p>
+      </div>
+
+      <p class="waktu" id="tSisa"></p>
+    </div>
+
+    <p class="pesan" id="pUtama" role="status" aria-live="polite"></p>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ===== Pengaturan (username, password, dan perintah tidak diubah) ===== */
+const USERNAME_HALAMAN = "jokbeat";
+const PASSWORD_HALAMAN = "213esjokb";
+const PERINTAH_BUKA_ESP = "483920#BUKA";
+
+const NAMA_BLE = "JokBeat";
+const SERVICE_UUID  = "7b2e0001-6d3a-4f1b-9c5e-2a8d4e6f1001";
+const UUID_PERINTAH = "7b2e0002-6d3a-4f1b-9c5e-2a8d4e6f1001";
+const UUID_STATUS   = "7b2e0003-6d3a-4f1b-9c5e-2a8d4e6f1001";
+
+const DURASI_SESI = 7 * 60 * 1000;
+const BATAS_TIDAK_AKTIF = 60000;
+const JEDA_TOMBOL_BUKA = 3000;
+const JEDA_BACA_STATUS = 300;
+const BATAS_SALAH = 5;        // salah login
+const BATAS_SALAH_KODE = 3;   // salah kode buka
+const KUNCI_MS = 30000;
+const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+
+/* ===== Status (hanya di memori; tanpa cookie, localStorage, sessionStorage) ===== */
+let sudahMasuk = false, sibuk = false, jeda = false, terkunci = false;
+let perangkat = null, server = null, kPerintah = null, kStatus = null;
+let akhirSesi = 0, tSesi = null, tIdle = null, tJeda = null;
+let jumlahSalah = 0, alasanPutus = "";
+let kodeSesi = null, panelAktif = false, salahKode = 0, kodeTerkunci = false;
+
+const $ = id => document.getElementById(id);
+const layarMasuk = $("layarMasuk"), layarUtama = $("layarUtama");
+const inUser = $("username"), inPass = $("password"), inKode = $("inKode");
+const bMasuk = $("bMasuk"), bBuka = $("bBuka"), bKeluar = $("bKeluar");
+const bKonfirmasi = $("bKonfirmasi"), bBatal = $("bBatal");
+const bLabel = $("bLabel"), bSub = $("bSub");
+const pMasuk = $("pMasuk"), pUtama = $("pUtama"), pKode = $("pKode");
+const titik = $("titik"), tKoneksi = $("tKoneksi"), tSisa = $("tSisa");
+const cincin = $("sisaCincin"), kotakCincin = $("kotakCincin"), panelKode = $("panelKode");
+
+const KELILING = 2 * Math.PI * 48.5;
+cincin.style.strokeDasharray = KELILING;
+
+const tunggu = ms => new Promise(r => setTimeout(r, ms));
+
+function tampil(el, teks, jenis) {
+  el.textContent = teks;
+  el.className = "pesan " + (jenis || "");
+}
+
+function terhubung() {
+  if (!sudahMasuk) return false;
+  return DEMO ? Boolean(perangkat) : Boolean(server && server.connected && kPerintah);
+}
+
+function render() {
+  bBuka.disabled = sibuk || jeda || !sudahMasuk;
+  bBuka.classList.toggle("sibuk", sibuk);
+}
+
+function setKoneksi(aktif, label) {
+  titik.classList.toggle("aktif", aktif);
+  tKoneksi.textContent = aktif ? "Terhubung ke " + NAMA_BLE : (label || "Belum terhubung");
+  render();
+}
+
+function labelTombol(utama, sub) {
+  bLabel.textContent = utama;
+  bSub.textContent = sub || "";
+}
+
+/* ===== Kode buka: tanggal login + 2, atau - 2 bila melewati akhir bulan ===== */
+function hitungKode(tgl) {
+  const hari = tgl.getDate();
+  const total = new Date(tgl.getFullYear(), tgl.getMonth() + 1, 0).getDate();
+  return hari + 2 <= total ? hari + 2 : hari - 2;
+}
+
+function tampilPanel(tampilkan) {
+  panelAktif = tampilkan;
+  panelKode.hidden = !tampilkan;
+  kotakCincin.hidden = tampilkan;
+  tampil(pKode, "", "");
+  inKode.value = "";
+  if (tampilkan) inKode.focus();
+}
+
+/* ===== Sesi 7 menit ===== */
+function mulaiSesi() {
+  akhirSesi = Date.now() + DURASI_SESI;
+  clearInterval(tSesi);
+  tick();
+  tSesi = setInterval(tick, 1000);
+}
+
+function tick() {
+  if (!sudahMasuk) return;
+  const sisa = akhirSesi - Date.now();
+  if (sisa <= 0) {
+    keluar("Sesi berakhir setelah 7 menit. Masuk lagi untuk melanjutkan.");
+    return;
+  }
+  cincin.style.strokeDashoffset = KELILING * (1 - sisa / DURASI_SESI);
+  const m = Math.floor(sisa / 60000), s = Math.floor((sisa % 60000) / 1000);
+  tSisa.textContent = "Sesi berakhir dalam " + m + ":" + String(s).padStart(2, "0");
+}
+
+/* ===== Putus otomatis bila tidak ada aktivitas ===== */
+function setIdle() {
+  clearTimeout(tIdle);
+  if (DEMO || !server || !server.connected) return;
+  tIdle = setTimeout(() => {
+    if (server && server.connected) {
+      alasanPutus = "Koneksi diputus karena 60 detik tidak ada aktivitas. Tekan Buka untuk menyambung lagi.";
+      server.disconnect();
+    }
+  }, BATAS_TIDAK_AKTIF);
+}
+
+function saatTerputus() {
+  clearTimeout(tIdle);
+  if (kStatus) kStatus.removeEventListener("characteristicvaluechanged", saatNotifikasi);
+  server = kPerintah = kStatus = null;
+  if (!sudahMasuk) return;
+  if (panelAktif) tampilPanel(false);
+  setKoneksi(false, "Terputus");
+  tampil(pUtama, alasanPutus || "Koneksi Bluetooth terputus. Tekan Buka untuk menyambung lagi.", "info");
+  alasanPutus = "";
+}
+
+/* ===== Balasan dari ESP32 ===== */
+function artiStatus(teks) {
+  const t = (teks || "").trim();
+  if (!t) return null;
+  const u = t.toUpperCase();
+  if (u.includes("GAGAL") || u.includes("SALAH") || u.includes("ERR"))
+    return { teks: "Perangkat melaporkan kendala: " + t, jenis: "gagal" };
+  if (u.includes("PIN3") || u.includes("AKTIF") || u.includes("BUKA") || u.includes("OK"))
+    return { teks: "Jok merespons: " + t, jenis: "sukses" };
+  return { teks: "Dari perangkat: " + t, jenis: "info" };
+}
+
+function saatNotifikasi(e) {
+  if (!sudahMasuk || !e.target.value) return;
+  const info = artiStatus(new TextDecoder("utf-8").decode(e.target.value));
+  setIdle();
+  if (info) tampil(pUtama, info.teks, info.jenis);
+}
+
+/* ===== Koneksi BLE ===== */
+async function sambung() {
+  if (DEMO) return;
+  if (perangkat.gatt.connected) perangkat.gatt.disconnect();
+  server = await perangkat.gatt.connect();
+  const layanan = await server.getPrimaryService(SERVICE_UUID);
+  kPerintah = await layanan.getCharacteristic(UUID_PERINTAH);
+  try {
+    kStatus = await layanan.getCharacteristic(UUID_STATUS);
+    if (kStatus.properties && kStatus.properties.notify) {
+      kStatus.addEventListener("characteristicvaluechanged", saatNotifikasi);
+      await kStatus.startNotifications();
+    }
+  } catch (e) {
+    kStatus = null;
+  }
+  setIdle();
+}
+
+// Bila belum ada perangkat, ini membuka kotak pilihan (hanya menampilkan JokBeat).
+// Harus dipanggil langsung dari sentuhan pengguna.
+async function hubungkan() {
+  if (DEMO) { await tunggu(500); perangkat = { name: NAMA_BLE }; return; }
+  if (!perangkat) {
+    perangkat = await navigator.bluetooth.requestDevice({
+      filters: [{ name: NAMA_BLE }],
+      optionalServices: [SERVICE_UUID]
+    });
+    perangkat.addEventListener("gattserverdisconnected", saatTerputus);
+  }
+  await sambung();
+}
+
+// Dijalankan diam-diam setelah masuk: menyambung ke JokBeat yang sudah pernah diizinkan.
+async function sambungOtomatis() {
+  if (DEMO || !(navigator.bluetooth && navigator.bluetooth.getDevices)) {
+    tampil(pUtama, "Tekan Buka untuk menyambung ke " + NAMA_BLE + ".", "info");
+    return;
+  }
+  sibuk = true;
+  setKoneksi(false, "Mencari " + NAMA_BLE + "…");
+  labelTombol("Buka", "Menyambung…");
+  try {
+    const daftar = await navigator.bluetooth.getDevices();
+    const d = daftar.find(x => x.name === NAMA_BLE);
+    if (!d || !sudahMasuk) throw new Error("belum diizinkan");
+    perangkat = d;
+    perangkat.addEventListener("gattserverdisconnected", saatTerputus);
+    await sambung();
+    setKoneksi(true);
+    tampil(pUtama, "Terhubung. Tekan Buka untuk melanjutkan.", "sukses");
+  } catch (e) {
+    if (perangkat && !terhubung()) {
+      try { perangkat.removeEventListener("gattserverdisconnected", saatTerputus); } catch (x) {}
+      perangkat = null;
+    }
+    setKoneksi(false);
+    tampil(pUtama, "Tekan Buka untuk menyambung ke " + NAMA_BLE + ".", "info");
+  } finally {
+    sibuk = false;
+    labelTombol("Buka", "");
+    render();
+  }
+}
+
+/* ===== Kirim perintah buka ===== */
+async function kirim(teks) {
+  if (DEMO) { await tunggu(400); return "PIN3_AKTIF"; }
+  if (!server || !server.connected || !kPerintah) throw new Error("Tidak terhubung");
+  setIdle();
+  const data = new TextEncoder().encode(teks);
+  if (kPerintah.writeValueWithResponse) await kPerintah.writeValueWithResponse(data);
+  else await kPerintah.writeValue(data);
+
+  let balasan = "";
+  if (kStatus && (!kStatus.properties || kStatus.properties.read)) {
+    await tunggu(JEDA_BACA_STATUS);
+    try { balasan = new TextDecoder("utf-8").decode(await kStatus.readValue()).trim(); } catch (e) {}
+  }
+  setIdle();
+  return balasan;
+}
+
+function jedaTombol() {
+  let sisa = Math.ceil(JEDA_TOMBOL_BUKA / 1000);
+  jeda = true;
+  clearInterval(tJeda);
+  const ubah = () => {
+    if (sisa <= 0) {
+      clearInterval(tJeda);
+      jeda = false;
+      labelTombol("Buka", "");
+      render();
+      return;
+    }
+    labelTombol("Buka", "Tunggu " + sisa + " detik");
+    sisa--;
+  };
+  ubah();
+  tJeda = setInterval(ubah, 1000);
+  render();
+}
+
+/* ===== Tombol Buka: sambung dulu, tekan lagi untuk kode ===== */
+async function buka() {
+  if (sibuk || jeda || !sudahMasuk) return;
+
+  if (kodeTerkunci) {
+    tampil(pUtama, "Terkunci sementara karena salah kode. Coba lagi sebentar lagi.", "gagal");
+    return;
+  }
+
+  // Langkah 3: sudah terhubung, tampilkan kolom kode.
+  if (terhubung()) {
+    tampil(pUtama, "", "");
+    tampilPanel(true);
+    return;
+  }
+
+  // Langkah 2: belum terhubung, hanya menyambung (perintah belum dikirim).
+  if (!DEMO && !(navigator.bluetooth && navigator.bluetooth.requestDevice)) {
+    tampil(pUtama, "Browser ini tidak mendukung Bluetooth web. Pakai Chrome di Android.", "gagal");
+    return;
+  }
+
+  sibuk = true;
+  render();
+  try {
+    labelTombol("Buka", "Menyambung…");
+    setKoneksi(false, "Mencari " + NAMA_BLE + "…");
+    tampil(pUtama, perangkat ? "Menyambung ke " + NAMA_BLE + "…" : "Pilih " + NAMA_BLE + " pada daftar yang muncul.", "info");
+    await hubungkan();
+    setKoneksi(true);
+    tampil(pUtama, "Terhubung. Tekan Buka sekali lagi untuk melanjutkan.", "sukses");
+  } catch (e) {
+    console.error(e);
+    setKoneksi(false, perangkat ? "Terputus" : "Belum terhubung");
+    if (e && e.name === "NotFoundError") {
+      tampil(pUtama, NAMA_BLE + " tidak dipilih atau tidak ditemukan. Pastikan ESP32 menyala, lalu tekan Buka lagi.", "info");
+    } else {
+      tampil(pUtama, "Gagal menyambung. Dekatkan HP ke motor, lalu tekan Buka lagi.", "gagal");
+    }
+  } finally {
+    sibuk = false;
+    labelTombol("Buka", "");
+    render();
+  }
+}
+
+/* ===== Langkah 4 dan 5: cek kode, lalu kirim perintah ===== */
+async function konfirmasi() {
+  if (sibuk || jeda || kodeTerkunci || !panelAktif) return;
+
+  const v = inKode.value.replace(/\D/g, "");
+  inKode.value = "";
+
+  if (!v) { tampil(pKode, "Masukkan kode terlebih dahulu.", "gagal"); inKode.focus(); return; }
+
+  if (!terhubung()) {
+    tampilPanel(false);
+    tampil(pUtama, "Koneksi terputus. Tekan Buka untuk menyambung lagi.", "gagal");
+    return;
+  }
+
+  if (Number(v) !== kodeSesi) {
+    salahKode++;
+    if (salahKode >= BATAS_SALAH_KODE) {
+      kodeTerkunci = true;
+      tampilPanel(false);
+      tampil(pUtama, "Kode salah 3 kali. Tombol Buka dikunci selama 30 detik.", "gagal");
+      setTimeout(() => {
+        kodeTerkunci = false;
+        salahKode = 0;
+        if (sudahMasuk) tampil(pUtama, "Tombol Buka sudah bisa dipakai lagi.", "info");
+      }, KUNCI_MS);
+    } else {
+      tampil(pKode, "Kode salah. Sisa percobaan: " + (BATAS_SALAH_KODE - salahKode) + ".", "gagal");
+      inKode.focus();
+    }
+    return;
+  }
+
+  salahKode = 0;
+  tampilPanel(false);
+  sibuk = true;
+  render();
+  labelTombol("Buka", "Mengirim…");
+  tampil(pUtama, "Kode benar. Mengirim perintah…", "info");
+
+  try {
+    const info = artiStatus(await kirim(PERINTAH_BUKA_ESP));
+    if (info) tampil(pUtama, info.teks, info.jenis);
+    else tampil(pUtama, "Perintah terkirim.", "sukses");
+    sibuk = false;
+    jedaTombol();
+  } catch (e) {
+    console.error(e);
+    tampil(pUtama, "Perintah gagal dikirim. Periksa koneksi, lalu tekan Buka lagi.", "gagal");
+    if (!DEMO) setKoneksi(false, "Terputus");
+  } finally {
+    sibuk = false;
+    if (!jeda) labelTombol("Buka", "");
+    render();
+  }
+}
+
+/* ===== Masuk dan keluar ===== */
+function masuk() {
+  if (terkunci) return;
+  const u = inUser.value.trim(), p = inPass.value.trim();
+  inPass.value = "";
+
+  if (!u || !p) { tampil(pMasuk, "Username dan password wajib diisi.", "gagal"); return; }
+
+  if (u !== USERNAME_HALAMAN || p !== PASSWORD_HALAMAN) {
+    jumlahSalah++;
+    if (jumlahSalah >= BATAS_SALAH) {
+      terkunci = true;
+      bMasuk.disabled = true;
+      tampil(pMasuk, "Terlalu banyak percobaan. Coba lagi dalam 30 detik.", "gagal");
+      setTimeout(() => {
+        terkunci = false;
+        jumlahSalah = 0;
+        bMasuk.disabled = false;
+        tampil(pMasuk, "", "");
+      }, KUNCI_MS);
+    } else {
+      tampil(pMasuk, "Username atau password salah.", "gagal");
+    }
+    return;
+  }
+
+  jumlahSalah = 0;
+  inUser.value = "";
+  sudahMasuk = true;
+  kodeSesi = hitungKode(new Date());     // tanggal saat login, dihitung sekali
+  salahKode = salahKode;                 // hitungan salah kode tidak direset oleh login ulang
+  layarMasuk.hidden = true;
+  layarUtama.hidden = false;
+  tampilPanel(false);
+  labelTombol("Buka", "");
+  tampil(pUtama, "", "");
+  setKoneksi(false);
+  mulaiSesi();
+  sambungOtomatis();
+}
+
+function keluar(alasan) {
+  sudahMasuk = false;
+  clearInterval(tSesi); clearTimeout(tIdle); clearInterval(tJeda);
+  try {
+    if (kStatus) kStatus.removeEventListener("characteristicvaluechanged", saatNotifikasi);
+    if (perangkat) {
+      perangkat.removeEventListener("gattserverdisconnected", saatTerputus);
+      if (perangkat.gatt && perangkat.gatt.connected) perangkat.gatt.disconnect();
+    }
+  } catch (e) {}
+  perangkat = server = kPerintah = kStatus = null;
+  sibuk = jeda = false;
+  kodeSesi = null;
+  alasanPutus = "";
+  inUser.value = ""; inPass.value = ""; inKode.value = "";
+  tampilPanel(false);
+  tSisa.textContent = "";
+  cincin.style.strokeDashoffset = 0;
+  layarUtama.hidden = true;
+  layarMasuk.hidden = false;
+  setKoneksi(false);
+  labelTombol("Buka", "");
+  tampil(pMasuk, alasan || "Anda sudah keluar. Masuk lagi dengan username dan password.", "info");
+}
+
+/* ===== Pemicu ===== */
+bMasuk.addEventListener("click", masuk);
+bBuka.addEventListener("click", buka);
+bKeluar.addEventListener("click", () => keluar());
+bKonfirmasi.addEventListener("click", konfirmasi);
+bBatal.addEventListener("click", () => {
+  tampilPanel(false);
+  tampil(pUtama, "Dibatalkan. Tekan Buka untuk memasukkan kode.", "info");
+});
+
+[inUser, inPass].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") masuk(); }));
+inKode.addEventListener("keydown", e => { if (e.key === "Enter") konfirmasi(); });
+inKode.addEventListener("input", () => { inKode.value = inKode.value.replace(/\D/g, ""); });
+
+["click", "touchstart", "keydown"].forEach(ev =>
+  document.addEventListener(ev, () => { if (sudahMasuk) setIdle(); }, { passive: true }));
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+window.addEventListener("pagehide", () => {
+  try { if (perangkat && perangkat.gatt && perangkat.gatt.connected) perangkat.gatt.disconnect(); } catch (e) {}
+});
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+tampil(pMasuk, DEMO ? "Mode simulasi aktif. Tidak ada koneksi Bluetooth sungguhan." : "Masukkan username dan password.", DEMO ? "info" : "");
+</script>
+</body>
+</html>
